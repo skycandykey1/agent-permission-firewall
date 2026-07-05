@@ -1,0 +1,41 @@
+{
+  "default": "allow",
+  "default_reason": "no rule matched — defer to Claude Code's own permission system",
+  "rules": [
+    {
+      "name": "recursive-delete",
+      "tool": "*",
+      "match": "rm\\s+-rf?\\s+[~/]|rm\\s+-rf?\\s+\\*|Remove-Item\\b.*-Recurse|del\\s+/[sq]|format\\s+[a-z]:",
+      "decision": "deny",
+      "reason": "recursive delete / disk format — hard block"
+    },
+    {
+      "name": "git-history-rewrite",
+      "tool": "Bash",
+      "match": "git\\s+push\\b.*(--force|-f)\\b|git\\s+reset\\s+--hard|git\\s+clean\\s+-[a-z]*f",
+      "decision": "ask",
+      "reason": "git operation that destroys history / loses changes — ask first"
+    },
+    {
+      "name": "pipe-to-shell",
+      "tool": "*",
+      "match": "(curl|wget|iwr|Invoke-WebRequest)\\b[^\\n|]*\\|\\s*(sh|bash|python|pwsh|powershell)",
+      "decision": "deny",
+      "reason": "downloading a script and piping it straight into a shell — hard block"
+    },
+    {
+      "name": "secrets-access",
+      "tool": "*",
+      "match": "\\.env\\b|id_rsa|\\.ssh/|\\.aws/credentials|\\.anthropic_key|XAI_API_KEY|ANTHROPIC_API_KEY|secret|password",
+      "decision": "ask",
+      "reason": "touches keys/secrets — ask before reading or sending"
+    },
+    {
+      "name": "live-trading-order",
+      "tool": "*",
+      "match": "(client\\.|api\\.).*(create_order|place_order|new_order)|order/place|/api/v3/order(?!/test)",
+      "decision": "deny",
+      "reason": "placing a REAL trading order — blocked (agents here are signal-only/dry-run)"
+    }
+  ]
+}
